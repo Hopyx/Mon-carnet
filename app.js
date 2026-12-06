@@ -37,6 +37,77 @@ const FOODS={
  'lait':3,'lait de vache':3,'yaourt':3,'fromage blanc':3,'fromage frais':3,'ricotta':3,'crème glacée':3,'lait de soja':3,
  'miel':3,"sirop d'agave":3,'noix de cajou':3,'pistaches':3,'chewing-gum':3,'bonbons sans sucre':3,'soda':3,'rhum':3
 };
+/* ---------- Guide FODMAP ----------
+   Repères repris de la fiche « Le protocole FODMAP » remise par le médecin
+   (seuils : Université Monash et fodLAB). Extrait indicatif, reformulé. */
+const FODMAP_UPDATE={
+ // à privilégier
+ 'carotte':1,'carottes':1,'pomme de terre':1,'pommes de terre':1,'panais':1,'salade':1,'salade verte':1,'endive':1,'endives':1,'courge spaghetti':1,'pleurotes':1,'cèpes':1,'asperges blanches':1,'asperges blanches en conserve':1,
+ 'orange':1,'banane':1,'kiwi':1,'myrtille':1,'myrtilles':1,'olive':1,'olives':1,
+ 'fromage affiné':1,'fromages affinés':1,'lait sans lactose':1,'lait délactosé':1,'yaourt sans lactose':1,'lait végétal':1,"lait d'amande":1,'lait de riz':1,"lait d'avoine":1,
+ 'riz':1,'sarrasin':1,'quinoa':1,'avoine':1,"flocons d'avoine":1,'pain au maïs':1,'polenta':1,
+ 'sucre':1,'sucre roux':1,"sirop d'érable":1,'stévia':1,
+ 'eau':1,'café':1,'thé vert':1,'rooibos':1,
+ 'bière':1,'vin':1,'vin rouge':1,'vin blanc':1,'champagne':1,'pastis':1,'vodka':1,'gin':1,'whisky':1,
+ // à remplacer en phase 1
+ 'ail':3,'oignon':3,'oignons':3,'échalote':3,'échalotes':3,'artichaut':3,'champignons':3,'champignon':3,
+ 'poire':3,'pêche blanche':3,'cerise':3,'cerises':3,'pomme':3,'pommes':3,'pastèque':3,'figue':3,'figues':3,
+ 'lait':3,'lait de vache':3,'yaourt':3,'yaourts':3,'fromage frais':3,'fromage blanc':3,'lait de soja':3,'yaourt au soja':3,
+ 'lentilles':3,'pois chiches':3,'haricots rouges':3,'haricots blancs':3,'fèves':3,
+ 'blé':3,'pain':3,'baguette':3,'pain complet':3,'pain de mie':3,'pâtes':3,'pâtes de blé':3,
+ 'miel':3,"sirop d'agave":3,'bonbons':3,'chewing-gum':3,'chewing-gums':3,
+ 'jus de fruits':3,'jus de pomme':3,"jus d'orange":3,'soda':3,'sodas':3,
+ 'cidre':3,'rhum':3,'rhum ambré':3,'vin liquoreux':3,'porto':3,
+ // avec limites
+ 'courgette':2,'courgettes':2,'poivron rouge':2,'asperge verte':2,'asperges vertes':2,'poireau':2,'blanc de poireau':2,'brocoli':2,'brocolis':2,'aubergine':2,'aubergines':2,'patate douce':2,'maïs':2,'chou':2,'choux de bruxelles':2,'chou de bruxelles':2,
+ 'fraise':2,'fraises':2,'melon':2,'pamplemousse':2,'framboise':2,'framboises':2,'raisin':2,'raisins':2,'abricot':2,'abricots':2,'pêche jaune':2,'pêche':2,
+ 'pois chiches en conserve':2,'lentilles corail':2,'pain au levain':2,'pain de campagne au levain':2,'confiture':2,'thé noir':2
+};
+Object.assign(FOODS,FODMAP_UPDATE);
+const FOOD_LIMITS={
+ 'courgette':'65 g','poivron rouge':'45 g','asperge verte':'40 g','poireau':'15 g (le blanc)','blanc de poireau':'15 g','brocoli':'75 g (la tête)','aubergine':'75 g','patate douce':'75 g','maïs':'75 g','chou':'75 g','choux de bruxelles':'75 g','chou de bruxelles':'75 g',
+ 'fraise':'65 g','melon':'120 g','pamplemousse':'90 g','framboise':'60 g','raisin':'10 g','abricot':'70 g','pêche jaune':'100 g','pêche':'100 g (pêche jaune)',
+ 'pois chiches en conserve':'80 g','lentilles corail':'50 g cuites','pain au levain':'1 à 2 tranches','pain de campagne au levain':'1 à 2 tranches',
+ 'confiture':'rhubarbe, kiwi ou agrumes','thé noir':'peu infusé'
+};
+function limitOf(it){const k=norm(it),s=k.replace(/[sx]$/,'');return FOOD_LIMITS[k]||FOOD_LIMITS[s]||FOOD_LIMITS[k+'s']||''}
+const GUIDE=[
+ ['Viandes, poissons, œufs',['Aucun'],['Tous, nature'],['Attention aux sauces et marinades (ail, oignon)']],
+ ['Légumes',['Ail','oignon','échalote','artichaut','la plupart des champignons'],['Carotte','pomme de terre','panais','salade','endive','courge spaghetti','pleurotes','cèpes','asperges blanches en conserve'],['Courgette 65 g','poivron rouge 45 g','asperge verte 40 g','blanc de poireau 15 g','tête de brocoli, aubergine, patate douce, maïs, chou, choux de Bruxelles : 75 g chacun']],
+ ['Fruits',['Poire','pêche blanche','cerise','pomme','pastèque','figue'],['Orange','banane','kiwi','myrtille','olive'],['Fraise 65 g','melon 120 g','pamplemousse 90 g','framboise 60 g','raisin 10 g','abricot 70 g','pêche jaune 100 g']],
+ ['Produits laitiers',['Lait','yaourts','fromages frais'],['Fromages affinés','laits et yaourts sans lactose (hors soja)'],['Plus un fromage est affiné, moins il contient de lactose']],
+ ['Légumineuses',['Toute la famille, mais possible en petites quantités'],['—'],['Pois chiches en conserve 80 g','lentilles corail cuites 50 g']],
+ ['Céréales et pains',['Blé : baguette, pain complet, pain de mie'],['Riz','sarrasin','quinoa','maïs','avoine','pain au maïs'],['Pain de campagne au levain : 1 à 2 tranches']],
+ ['Sucres et confiseries',['Miel','sirop d’agave','bonbons','chewing-gums'],['Sucre blanc ou roux','sirop d’érable','stévia'],['Confitures de rhubarbe, kiwi ou agrumes']],
+ ['Boissons sans alcool',['La plupart des jus de fruits','sodas'],['Eau','café','thé vert','rooibos','lait délactosé ou végétal (hors soja)'],['Thé noir peu infusé']],
+ ['Alcools',['Cidre','rhum ambré','vins liquoreux','porto'],['Bière','vin','champagne','pastis','vodka','gin','whisky'],['Pauvre en FODMAP ne veut pas dire bien toléré : l’alcool reste irritant']]
+];
+function guideSheet(focus){
+ const F=S.fodmap,PH=[['elim','1','Pauvre en FODMAP, strict','Vérifier que les FODMAP sont bien en cause. On ne supprime rien : chaque aliment riche est remplacé par un équivalent pauvre (une orange à la place d’une poire). 2 à 6 semaines maximum.'],['reintro','2','Réintroduction','Retester les familles une par une pour savoir lesquelles déclenchent les symptômes, et à partir de quelle quantité.'],['perso','3','Personnalisation','Réintégrer ce qui passe bien et ajuster les portions du reste : manger de tout, sans douleur ni frustration.']];
+ const col=(t,cls,items)=>`<div class="gcol ${cls}"><span class="glab">${t}</span><p>${items.map(esc).join(', ')}</p></div>`;
+ openSheet(`${head('Guide FODMAP')}
+  <div class="gsec"><h3>Les FODMAP, en clair</h3><p>Ce sont des sucres présents dans beaucoup d’aliments du quotidien. Chez certaines personnes, ils fermentent dans l’intestin et donnent ballonnements, gaz, douleurs et transit perturbé. <b>Tout dépend de la sensibilité de chacun et de la quantité.</b></p>
+   <div class="acro">${[['F','Fermentables',''],['O','Oligosaccharides','oignon, ail, blé, légumineuses'],['D','Disaccharides','produits laitiers (lactose)'],['M','Monosaccharides','beaucoup de fruits, miel'],['A','And (et)',''],['P','Polyols','avocat, champignons, courges']].map(([l,n,e])=>`<b>${l}</b><span>${n}${e?`<small>${e}</small>`:''}</span>`).join('')}</div></div>
+  <div class="gsec"><h3>Le protocole en 3 phases</h3><p class="small muted">Pas un régime à vie : une enquête de quelques semaines.</p>
+   <div class="phases">${PH.map(([k,n,t,d])=>`<div class="phase ${F.phase===k?'on':''}"><b>${n}</b><div><strong>${t}</strong>${F.phase===k?' <span class="pill ok">ta phase</span>':''}<p>${d}</p></div></div>`).join('')}</div></div>
+  <div class="gsec"><h3>Aliment par aliment</h3>
+   <input type="text" id="g-q" placeholder="Chercher un aliment, ex. courgette" autocomplete="off" aria-label="Chercher un aliment"><div id="g-res" class="hint"></div>
+   <div class="legend"><span><i class="dot l3"></i>À remplacer en phase 1</span><span><i class="dot l1"></i>À privilégier</span><span><i class="dot l2"></i>Avec une limite par repas</span></div>
+   ${GUIDE.map(([cat,hi,lo,lim],i)=>`<details class="gcat" ${i<2?'open':''}><summary>${cat}</summary>${col('À remplacer','hi',hi)}${col('À privilégier','lo',lo)}${col('Avec limite par repas','li',lim)}</details>`).join('')}
+   <p class="small muted">Portions : les poids s’entendent crus, par repas, pour la partie qu’on mange (fruit épluché, sans noyau). Huiles, beurre, sel, poivre, herbes et épices passent sans souci. La cuisson change peu la teneur ; le mûrissement, la fermentation et les conserves, si.</p></div>
+  <div class="gsec"><h3>Les 3 clés pour réussir</h3>
+   <ol class="keys"><li><b>Un diagnostic médical</b> avant de changer son alimentation, pour écarter les autres causes.</li><li><b>Un accompagnement par un·e diététicien·ne</b> formé·e aux FODMAP : seul·e, on risque de rester bloqué·e en phase 1 (alimentation trop restrictive, moins de bonnes bactéries, carences). Quelques séances suffisent souvent, parfois prises en charge par la mutuelle.</li><li><b>Une source fiable et à jour</b> : la teneur en FODMAP varie avec la variété, la conservation et la quantité.</li></ol>
+   <label class="field"><span class="label">Ma diététicienne ou mon diététicien</span><input type="text" id="set-diet" value="${esc(S.settings.dietitian||'')}" placeholder="Nom, téléphone, adresse"></label></div>
+  <div class="gsec"><h3>Ressources</h3>
+   <a class="reslink" href="https://www.fodmapedia.com" target="_blank" rel="noopener noreferrer"><b>Fodmapedia</b><span>Application française qui donne les seuils détaillés aliment par aliment, avec les produits des supermarchés.</span></a>
+   <a class="reslink" href="https://www.apssii.org" target="_blank" rel="noopener noreferrer"><b>APSSII</b><span>Association de patients (syndrome de l’intestin irritable) : informations, conférences, soutien.</span></a>
+   <p class="small muted">D’après la fiche « Le protocole FODMAP » remise par le médecin (seuils : Université Monash et fodLAB). Liste indicative : les repères de l’app suivent ces seuils, mais la portion et la tolérance de chacun comptent.</p></div>
+  <div class="sheet-actions"><button class="btn primary" data-act="close">Fermer</button></div>`,root=>{
+  const q=$('#g-q',root),res=$('#g-res',root);
+  q.addEventListener('input',()=>{const v=q.value.trim();if(!v){res.textContent='';return}const hits=suggestions(v).slice(0,6);res.innerHTML=hits.length?hits.map(h=>{const L=levelOf(h),lim=limitOf(h);return `<div class="gres"><span class="dot l${L}"></span><b>${esc(cap(h))}</b> : ${L===1?'à privilégier':L===3?'à remplacer en phase 1':L===2?'avec limite'+(lim?' ('+esc(lim)+' par repas)':''):'repère inconnu'}</div>`}).join(''):'Aliment absent de la liste : demande à ta diététicienne ou vérifie dans Fodmapedia.'});
+  if(focus){q.value=focus;q.dispatchEvent(new Event('input'))}
+ });
+}
 const STARTERS=['riz','poulet','courgettes','carottes','œufs','banane','pommes de terre','saumon',"flocons d'avoine",'kiwi','yaourt sans lactose','épinards'];
 const LEVEL_TXT=['à préciser','bas','modéré','élevé'];
 const MEAL_TYPES=[['petit-dej','Petit-déj'],['dejeuner','Déjeuner'],['collation','Collation'],['diner','Dîner']];
@@ -111,7 +182,7 @@ function sanitize(d){
  for(const [g] of FGROUPS){const q=V.obj(V.obj(F.ch)[g]);const st=V.day(q.start);if(!st)continue;const r={start:st};const res=V.int(q.result,1,3,null);if(res!=null)r.result=res;o.fodmap.ch[g]=r}
  o.plannedTest=V.day(d.plannedTest)||'';
  for(const [k,v] of Object.entries(V.obj(d.foodLevels))){const key=norm(V.str(k,80)),n=V.int(v,0,3,null);if(key&&V.safeKey(key)&&n!=null)o.foodLevels[key]=n}
- const st=V.obj(d.settings);o.settings={name:V.str(st.name,40).trim(),gap:V.pick(V.int(st.gap,3,5,4),[3,4,5],4)};
+ const st=V.obj(d.settings);o.settings={name:V.str(st.name,40).trim(),gap:V.pick(V.int(st.gap,3,5,4),[3,4,5],4),dietitian:V.str(st.dietitian,200).trim()};
  o.demo=V.bool(d.demo);
  return o;
 }
@@ -138,7 +209,8 @@ const TEST_TIMES=[-5,0,15,30,45,60,75,90,105,120,135,150,165,180];
 I.folder='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 11.5v5M9.5 14h5"/></svg>';
 
 /* ---------- Logique ---------- */
-function levelOf(it){const k=norm(it);if(k in S.foodLevels)return S.foodLevels[k];if(k in FOODS)return FOODS[k];const s=k.replace(/[sx]$/,'');if(s in FOODS)return FOODS[s];if((k+'s') in FOODS)return FOODS[k+'s'];return 0}
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+function levelOf(it){const k=norm(it);if(own(S.foodLevels,k))return S.foodLevels[k];if(own(FOODS,k))return FOODS[k];const s=k.replace(/[sx]$/,'');if(own(FOODS,s))return FOODS[s];if(own(FOODS,k+'s'))return FOODS[k+'s'];return 0}
 const mealLevel=items=>items.reduce((m,it)=>Math.max(m,levelOf(it)),0);
 const guessType=ts=>{const h=new Date(ts).getHours()+new Date(ts).getMinutes()/60;return h<10.5?'petit-dej':h<15?'dejeuner':h<18?'collation':'diner'};
 const comp=s=>(s.bloating+s.pain+s.gas)/3;
@@ -475,7 +547,7 @@ function testBlock(t){
 }
 function fodmapCard(){
  const F=S.fodmap,today=dayKey(Date.now());
- let h=`<section class="card"><h2>Régime pauvre en FODMAP</h2><label class="field"><span class="label">Phase</span><select id="set-phase">${[['','Pas de régime en cours'],['elim','1. Élimination'],['reintro','2. Réintroduction'],['perso','3. Personnalisation']].map(([v,l])=>`<option value="${v}" ${F.phase===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
+ let h=`<section class="card"><div class="card-head"><h2>Régime pauvre en FODMAP</h2><button class="link" data-act="guide">Le guide</button></div><button class="btn ghost small" data-act="guide">${I.list} Guide : protocole, aliments, seuils</button><label class="field"><span class="label">Phase</span><select id="set-phase">${[['','Pas de régime en cours'],['elim','1. Élimination'],['reintro','2. Réintroduction'],['perso','3. Personnalisation']].map(([v,l])=>`<option value="${v}" ${F.phase===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
  if(F.phase==='')h+=`<p class="small muted">Idéalement avec un·e diététicien·ne. L’app suit chaque phase et guide la réintroduction, groupe par groupe.</p>`;
  if(F.phase==='elim'){h+=`<label class="field"><span class="label">Début de l’élimination</span><input type="date" id="set-elim" value="${esc(F.elimStart)}"></label>`;if(F.elimStart){const wk=Math.floor(daysBetween(F.elimStart,today)/7)+1;h+=`<p class="small">Semaine <b>${wk}</b>. L’élimination dure en général 2 à 6 semaines, pas plus. ${wk>6?'<b>Il est temps de passer à la réintroduction.</b>':''}</p>`}}
  if(F.phase==='reintro'||F.phase==='perso'){const ac=activeChallenge();h+=`<p class="small muted">Un groupe à la fois : 3 jours avec une portion qui augmente, puis 2 à 3 jours de pause avant le suivant.</p><div>${FGROUPS.map(([g,l,ex])=>{const c=F.ch[g]||{};let st;if(c.result)st=`<span class="pill ${FRES[c.result][1]}">${FRES[c.result][0]}</span> <button class="link" data-act="freset" data-g="${g}">Refaire</button>`;else if(c.start)st=`<span class="pill">En test</span> <button class="link" data-act="freset" data-g="${g}">Annuler</button>`;else st=ac?'':`<button class="btn small ghost" data-act="fstart" data-g="${g}">Tester</button>`;return `<div class="fg"><span><b>${l}</b><br><span class="small muted">${ex}</span></span><span>${st}</span></div>`}).join('')}</div>`}
@@ -509,7 +581,7 @@ function mealSheet(id){
   ${actions(ex)}`,root=>{
   const food=$('#m-food',root);
   const drawSugg=()=>{const q=food.value.trim();const have=e.items.map(norm);const list=suggestions(q).filter(s=>!have.includes(s)).slice(0,q?10:12);$('#m-sugg',root).innerHTML=(list.length?`<span class="label small">${q?'Suggestions':'Tes habituels'}</span>`:'')+list.map(s=>`<button type="button" class="chip ghost" data-sg="${esc(s)}"><span class="dot l${levelOf(s)}"></span>${esc(cap(s))}</button>`).join('')};
-  const drawItems=()=>{$('#m-items',root).innerHTML=e.items.map((it,i)=>`<span class="chip item"><button type="button" class="dot l${levelOf(it)}" data-lvl="${i}" aria-label="Changer le repère FODMAP de ${esc(it)}"></button>${esc(cap(it))}<button type="button" class="rm" data-rm="${i}" aria-label="Retirer ${esc(it)}">${I.x}</button></span>`).join('');const L=mealLevel(e.items);$('#m-sum',root).innerHTML=e.items.length?`Repère FODMAP du repas : <b class="lv${L}">${LEVEL_TXT[L]}</b>. Touche la pastille d’un aliment pour corriger son repère.`:'Tape un aliment ou choisis-le dans la liste. Vert : FODMAP bas, orange : modéré, rouge : élevé.';drawSugg()};
+  const drawItems=()=>{$('#m-items',root).innerHTML=e.items.map((it,i)=>`<span class="chip item"><button type="button" class="dot l${levelOf(it)}" data-lvl="${i}" aria-label="Changer le repère FODMAP de ${esc(it)}"></button>${esc(cap(it))}<button type="button" class="rm" data-rm="${i}" aria-label="Retirer ${esc(it)}">${I.x}</button></span>`).join('');const L=mealLevel(e.items),lims=e.items.filter(it=>levelOf(it)===2&&limitOf(it)).map(it=>`${esc(cap(it))} : ${esc(limitOf(it))}`);$('#m-sum',root).innerHTML=e.items.length?`Repère FODMAP du repas : <b class="lv${L}">${LEVEL_TXT[L]}</b>.${lims.length?`<br><b class="lv2">À doser par repas</b> : ${lims.join(' · ')}`:''} Touche la pastille d’un aliment pour corriger son repère.`:'Tape un aliment ou choisis-le dans la liste. Vert : FODMAP bas, orange : modéré, rouge : élevé.';drawSugg()};
   const add=v=>{v.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!e.items.map(norm).includes(norm(x)))e.items.push(norm(x))});food.value='';drawItems()};
   root.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
    if(b.dataset.type){e.type=b.dataset.type;$$('#m-type .chip',root).forEach(c=>c.setAttribute('aria-pressed',c===b))}
@@ -789,6 +861,7 @@ function makePdf(){
  text(`Suivi IMO${S.settings.name?' - '+S.settings.name:''}`,{size:18,bold:true,color:acc});
  text(`Du ${fmtLong(days[0])} au ${fmtLong(today)} (${range} jours) - généré le ${new Date().toLocaleDateString('fr-FR')}`,{color:mut});
  const ctx=[...S.context.flags.map(k=>(CONTEXT.find(c=>c[0]===k)||[,''])[1]),S.context.note].filter(Boolean);
+ if(S.settings.dietitian)ctx.push('Diététicienne : '+S.settings.dietitian);
  if(ctx.length)text(`Contexte : ${ctx.join(' ; ')}`);
  const al=alerts();if(al.length){H2('Signes à signaler (7 derniers jours)');for(const a of al)text('- '+a,{color:red})}
  // Tests
@@ -894,6 +967,7 @@ document.addEventListener('click',ev=>{
   case 'edit-test':testSheet(el.dataset.id);break;
   case 'add-weight':{const v=parseFloat(($('#w-kg').value||'').replace(',','.'));if(!(v>=20&&v<=250)){toast('Donne un poids valide, en kg.');break}S.weights=S.weights.filter(x=>x.date!==today);S.weights.push({id:uid(),date:today,kg:Math.round(v*10)/10});save();render();toast('Poids noté');break}
   case 'del-weight':removeRec('weights',el.dataset.id);render();toast('Supprimé');break;
+  case 'guide':guideSheet();break;
   case 'ctx':{const k=el.dataset.k,f=S.context.flags;S.context.flags=f.includes(k)?f.filter(x=>x!==k):[...f,k];save();render();break}
   case 'fstart':S.fodmap.ch[el.dataset.g]={start:today};save();render();toast('Jour 1 : une petite portion');break;
   case 'fres':{const c=S.fodmap.ch[el.dataset.g];if(c){burst(el);c.result=+el.dataset.v;save();render();toast('Noté. Fais 2 à 3 jours de pause avant le groupe suivant.')}break}
@@ -916,6 +990,7 @@ document.addEventListener('change',ev=>{
  if(id==='set-plan'){S.plannedTest=v;save();toast('Date enregistrée')}
  if(id==='set-phase'){S.fodmap.phase=v;if(v==='elim'&&!S.fodmap.elimStart)S.fodmap.elimStart=dayKey(Date.now());save();render()}
  if(id==='set-elim'){S.fodmap.elimStart=v;save();render()}
+ if(id==='set-diet'){S.settings.dietitian=v.trim().slice(0,200);save();toast('Enregistré')}
  if(id==='set-ctx'){S.context.note=v.trim();save();toast('Enregistré')}
 });
 let tt;function toast(m,pose){if(!pose)pose=/^(Ajoute|Choisis|Donne|Impossible|Ce fichier|Ce PDF|Efface d|Le module)/.test(m)?'surprise':/effac|Supprim/i.test(m)?'coucou':'pouce';const t=$('#toast');t.innerHTML=`<img src="${MS(pose)}" alt=""><span>${esc(m)}</span>`;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2300)}
