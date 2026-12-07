@@ -14,4 +14,4 @@ Héberger ce dossier tel quel sur n'importe quel hébergeur HTTPS statique (GitH
 Tout est stocké sur le téléphone, rien n'est envoyé ailleurs. Bilan → Sauvegarder pour exporter un fichier de sauvegarde.
 
 ## Mise à jour
-Après avoir modifié les fichiers, changer `VERSION` dans `sw.js`.
+À chaque nouvelle version, augmenter le même numéro à trois endroits : `VERSION` dans `sw.js`, `app.js?v=` dans `index.html` et dans la liste `LOCAL` de `sw.js`, et `APP_VERSION` dans `app.js`.

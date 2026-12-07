@@ -108,6 +108,19 @@ function guideSheet(focus){
   if(focus){q.value=focus;q.dispatchEvent(new Event('input'))}
  });
 }
+const FOOD_CATS=[
+ ['Viandes, poissons, œufs',['poulet','dinde','bœuf','porc','jambon','poisson','saumon','cabillaud','thon','crevettes','œufs','tofu ferme']],
+ ['Légumes',['carotte','pomme de terre','panais','salade','endive','courge spaghetti','pleurotes','cèpes','asperges blanches','épinards','haricots verts','concombre','tomate','courgette','poivron rouge','asperge verte','poireau','brocoli','aubergine','patate douce','maïs','chou','choux de bruxelles','ail','oignon','échalote','artichaut','champignons']],
+ ['Fruits',['orange','banane','kiwi','myrtilles','olives','fraises','melon','pamplemousse','framboises','raisin','abricot','pêche jaune','poire','pêche blanche','cerises','pomme','pastèque','figues']],
+ ['Produits laitiers',['fromage affiné','lait sans lactose','yaourt sans lactose','lait végétal','beurre','lait','yaourt','fromage frais']],
+ ['Légumineuses',['pois chiches en conserve','lentilles corail','lentilles','pois chiches','haricots rouges']],
+ ['Céréales et pains',['riz','sarrasin','quinoa',"flocons d'avoine",'pain au maïs','pâtes sans gluten','pain au levain','baguette','pain complet','pain de mie','pâtes de blé']],
+ ['Sucres',['sucre',"sirop d'érable",'stévia','confiture','miel',"sirop d'agave",'bonbons','chewing-gum']],
+ ['Boissons',['eau','café','thé vert','rooibos','lait délactosé','thé noir','jus de fruits','soda']],
+ ['Alcools',['bière','vin','champagne','pastis','vodka','gin','whisky','cidre','rhum ambré','vin liquoreux','porto']],
+ ['Assaisonnement',["huile d'olive",'sel','poivre','herbes fraîches','épices','moutarde','sauce soja']]
+];
+Object.assign(FOODS,{'sel':1,'poivre':1,'épices':1,'herbes':1});
 const STARTERS=['riz','poulet','courgettes','carottes','œufs','banane','pommes de terre','saumon',"flocons d'avoine",'kiwi','yaourt sans lactose','épinards'];
 const LEVEL_TXT=['à préciser','bas','modéré','élevé'];
 const MEAL_TYPES=[['petit-dej','Petit-déj'],['dejeuner','Déjeuner'],['collation','Collation'],['diner','Dîner']];
@@ -580,11 +593,18 @@ function mealSheet(id){
   <label class="field"><span class="label">Note (facultatif)</span><textarea id="f-note" rows="2" placeholder="Portion, restaurant, ressenti juste après…">${esc(e.note)}</textarea></label>
   ${actions(ex)}`,root=>{
   const food=$('#m-food',root);
-  const drawSugg=()=>{const q=food.value.trim();const have=e.items.map(norm);const list=suggestions(q).filter(s=>!have.includes(s)).slice(0,q?10:12);$('#m-sugg',root).innerHTML=(list.length?`<span class="label small">${q?'Suggestions':'Tes habituels'}</span>`:'')+list.map(s=>`<button type="button" class="chip ghost" data-sg="${esc(s)}"><span class="dot l${levelOf(s)}"></span>${esc(cap(s))}</button>`).join('')};
+  let cat=null;
+  const sgChip=s=>`<button type="button" class="chip ghost" data-sg="${esc(s)}"><span class="dot l${levelOf(s)}"></span>${esc(cap(s))}${levelOf(s)===2&&limitOf(s)?` <small class="muted">${esc(limitOf(s))}</small>`:''}</button>`;
+  const drawSugg=()=>{const q=food.value.trim();const have=e.items.map(norm);const list=suggestions(q).filter(s=>!have.includes(s)).slice(0,q?10:8);
+   let h=(list.length?`<span class="label small">${q?'Suggestions':'Tes habituels'}</span>`:'')+list.map(sgChip).join('');
+   if(!q){h+=`<span class="label small">Aliments de la fiche FODMAP</span>`+FOOD_CATS.map(([c])=>`<button type="button" class="chip cat" data-cat="${esc(c)}" aria-pressed="${cat===c}">${esc(c)}</button>`).join('');
+    const fc=FOOD_CATS.find(([c])=>c===cat);if(fc){const items=fc[1].map(norm).filter(s=>!have.includes(s)).sort((a,b)=>((levelOf(a)||9)-(levelOf(b)||9)));h+=`<div class="catlist">${items.map(sgChip).join('')}</div>`}}
+   $('#m-sugg',root).innerHTML=h};
   const drawItems=()=>{$('#m-items',root).innerHTML=e.items.map((it,i)=>`<span class="chip item"><button type="button" class="dot l${levelOf(it)}" data-lvl="${i}" aria-label="Changer le repère FODMAP de ${esc(it)}"></button>${esc(cap(it))}<button type="button" class="rm" data-rm="${i}" aria-label="Retirer ${esc(it)}">${I.x}</button></span>`).join('');const L=mealLevel(e.items),lims=e.items.filter(it=>levelOf(it)===2&&limitOf(it)).map(it=>`${esc(cap(it))} : ${esc(limitOf(it))}`);$('#m-sum',root).innerHTML=e.items.length?`Repère FODMAP du repas : <b class="lv${L}">${LEVEL_TXT[L]}</b>.${lims.length?`<br><b class="lv2">À doser par repas</b> : ${lims.join(' · ')}`:''} Touche la pastille d’un aliment pour corriger son repère.`:'Tape un aliment ou choisis-le dans la liste. Vert : FODMAP bas, orange : modéré, rouge : élevé.';drawSugg()};
   const add=v=>{v.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!e.items.map(norm).includes(norm(x)))e.items.push(norm(x))});food.value='';drawItems()};
   root.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
    if(b.dataset.type){e.type=b.dataset.type;$$('#m-type .chip',root).forEach(c=>c.setAttribute('aria-pressed',c===b))}
+   else if(b.dataset.cat){cat=cat===b.dataset.cat?null:b.dataset.cat;drawSugg()}
    else if(b.dataset.sg){add(b.dataset.sg)}
    else if(b.dataset.rm!=null){e.items.splice(+b.dataset.rm,1);drawItems()}
    else if(b.dataset.lvl!=null){const it=e.items[+b.dataset.lvl];S.foodLevels[norm(it)]=(levelOf(it)+1)%4;save();drawItems()}
@@ -1025,6 +1045,7 @@ function countUp(root){if(matchMedia('(prefers-reduced-motion: reduce)').matches
 /* ---------- Démarrage ---------- */
 {let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
  if(raw){try{S=sanitize(JSON.parse(raw))}catch(e){try{localStorage.setItem(KEY+'-illisible-'+Date.now(),raw)}catch(_){}S=blank();setTimeout(()=>toast('Tes données n’ont pas pu être relues. Une copie a été gardée.'),800)}}}
+{const APP_VERSION='12';try{const raw=localStorage.getItem(KEY),seen=localStorage.getItem(KEY+'-version');if(raw&&seen!==APP_VERSION){localStorage.setItem(KEY+'-avant-mise-a-jour',raw);localStorage.setItem(KEY+'-version',APP_VERSION)}else if(!seen)localStorage.setItem(KEY+'-version',APP_VERSION)}catch(e){}}
 /*BOOT*/
 try{FDB.keys().then(keys=>{const used=new Set(S.tests.map(t=>t.pdf&&t.pdf.id).filter(Boolean));for(const k of keys)if(!used.has(k))FDB.del(k)}).catch(()=>{})}catch(e){}
 render();

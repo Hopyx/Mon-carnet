@@ -351,6 +351,10 @@ input[type=range]{width:100%;accent-color:var(--sky-deep);height:28px;padding:0;
 .reslink{display:flex;flex-direction:column;gap:2px;background:var(--cloud);border-radius:18px;padding:12px 14px;color:var(--fg);text-decoration:none}
 .reslink b{color:var(--sky-deep)}
 .reslink span{font-size:.88rem;color:var(--muted)}
+.chip.cat{background:#fff;border-color:var(--line);font-size:.88rem;padding:7px 12px}
+.chip.cat[aria-pressed="true"]{background:var(--sky-deep);color:#fff;border-color:var(--sky-deep)}
+.catlist{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;background:var(--cloud);border-radius:18px;padding:10px;animation:rise .3s ease both}
+.chip small{font-size:.75rem}
 /* Fond vivant : formes pastel qui dérivent doucement derrière le contenu */
 .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .bg .par{position:absolute;will-change:transform}
@@ -413,6 +417,6 @@ input[type=range]{width:100%;accent-color:var(--sky-deep);height:28px;padding:0;
 <input type="file" id="test-pdf-file" accept="application/pdf,.pdf" hidden>
 
 <script src="jspdf.umd.min.js" defer></script>
-<script src="app.js"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
